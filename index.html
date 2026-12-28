@@ -468,10 +468,10 @@ function vPick(){const cls={};S.pick.forEach(r=>{const c=cls[r.cls||'-']||(cls[r
  return `<div class="card"><h2>Import pick list</h2><div class="row"><label>Excel file (.xlsx / .xlsm)<input type="file" id="f" accept=".xlsx,.xlsm,.xls,.csv"></label>
  <label style="flex:1">...or paste rows from Excel (Item, Description, QTY to Pick, # of Packs, Location, oLPN, Class)<textarea id="paste"></textarea></label><button id="pb" class="p">Load pasted</button></div>
  <p class="mu">Subtotal rows ("Total from Active", "Grand Total") are skipped; they are recalculated below.</p></div>
- <div class="card scroll"><h2>Pick list</h2><table><tr><th>Item</th><th>Description</th><th class="n">Qty to pick</th><th class="n">Packs</th><th>Location</th><th>oLPN</th><th>Class</th><th></th></tr>
- ${S.pick.map((r,i)=>`<tr><td>${esc(r.item)}</td><td>${esc(r.desc)}</td><td class="n">${r.qty}</td><td class="n">${r.packs||''}</td><td>${esc(r.loc)}</td><td>${esc(r.lpn)}</td><td>${esc(r.cls)}</td><td><button data-d="${i}">&times;</button></td></tr>`).join('')||'<tr><td colspan=8 class="mu">No items yet.</td></tr>'}
- ${Object.entries(cls).map(([c,v])=>`<tr class="tot"><td colspan=2>Total, class ${esc(c)}</td><td class="n">${v.q}</td><td class="n">${v.p||''}</td><td colspan=4></td></tr>`).join('')}
- <tr class="tot"><td colspan=2>Grand total</td><td class="n">${S.pick.reduce((a,r)=>a+r.qty,0)}</td><td class="n">${S.pick.reduce((a,r)=>a+r.packs,0)}</td><td colspan=4></td></tr></table></div>
+ <div class="card scroll"><h2>Pick list</h2><table><tr><th>Item</th><th>Description</th><th class="n">Qty to pick</th><th class="n">Packs</th><th class="n">Pack Qty</th><th>Location</th><th>oLPN</th><th>Class</th><th></th></tr>
+ ${S.pick.map((r,i)=>`<tr><td>${esc(r.item)}</td><td>${esc(r.desc)}</td><td class="n">${r.qty}</td><td class="n">${r.packs||''}</td><td class="n">${r.packs?+(r.qty/r.packs).toFixed(2):''}</td><td>${esc(r.loc)}</td><td>${esc(r.lpn)}</td><td>${esc(r.cls)}</td><td><button data-d="${i}">&times;</button></td></tr>`).join('')||'<tr><td colspan=9 class="mu">No items yet.</td></tr>'}
+ ${Object.entries(cls).map(([c,v])=>`<tr class="tot"><td colspan=2>Total, class ${esc(c)}</td><td class="n">${v.q}</td><td class="n">${v.p||''}</td><td colspan=5></td></tr>`).join('')}
+ <tr class="tot"><td colspan=2>Grand total</td><td class="n">${S.pick.reduce((a,r)=>a+r.qty,0)}</td><td class="n">${S.pick.reduce((a,r)=>a+r.packs,0)}</td><td colspan=5></td></tr></table></div>
  <div class="card"><h2>Add item manually</h2><div class="row"><label>Item<input id="mi" style="width:120px"></label><label>Description<input id="md"></label><label>Qty<input id="mq" type="number" style="width:90px"></label><button id="ma" class="p">Add</button></div></div>`}
 function bPick(){
  $('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer());
@@ -553,4 +553,3 @@ $('#ord').value=S.order||'';$('#ord').oninput=()=>{S.order=$('#ord').value;save(
 $('#reset').onclick=()=>{if(confirm('Clear the pick list and all boxes?')){S={order:'',pick:[],packs:[]};last={pallet:1,box:1};$('#ord').value='';render()}};
 render();
 </script></body></html>
-
