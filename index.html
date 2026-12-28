@@ -514,8 +514,8 @@ const tw=(t,s,b)=>(meas.setFont('helvetica',b?'bold':'normal'),meas.setFontSize(
 const fit=(t,s,w,b)=>{while(s>6&&tw(t,s,b)>w)s-=1;return s};
 const wrap=(t,s,w,b,max)=>{meas.setFont('helvetica',b?'bold':'normal');meas.setFontSize(s);let l=meas.splitTextToSize(clean(t),w);if(max&&l.length>max){l=l.slice(0,max);l[max-1]=l[max-1].replace(/.{0,2}$/,'..')}return l};
 const T=(x,y,s,t,o={})=>({t:'t',x,y,s,txt:clean(t),b:o.b,a:o.a||'l',c:o.c});
-const R=(x,y,w,h)=>({t:'r',x,y,w,h}),L=(y,w=1)=>({t:'l',y,w});
-const hdr=(pg,left)=>{const o=[R(0,0,W,46),T(M,29,20,left,{b:1,c:'w'})];if(S.order)o.push(T(W-M,29,13,'PRO '+S.order,{a:'r',c:'w',b:1}));return o};
+const R=(x,y,w,h,hd)=>({t:'r',x,y,w,h,hd:!!hd}),L=(y,w=1)=>({t:'l',y,w});
+const hdr=(pg,left)=>{const o=[R(0,0,W,46,1),T(M,29,20,left,{b:1,c:'k'})];if(S.order)o.push(T(W-M,29,13,'PRO '+S.order,{a:'r',c:'k',b:1}));return o};
 function boxLabel(b){const u=b.lines.reduce((a,l)=>a+l.qty,0),tb=Math.max(...boxes().map(x=>x.box));
  return [...hdr(0,'PALLET '+b.pallet),T(W/2,86,22,'BOX',{a:'c',b:1}),T(W/2,262,fit(''+b.box,230,W-2*M,1),''+b.box,{a:'c',b:1}),T(W/2,306,24,`of ${tb}`,{a:'c'}),L(330),
   T(M,362,16,`${b.lines.length} item${b.lines.length>1?'s':''}  |  ${u} units`,{b:1}),T(M,392,11,'See contents label on box')]}
@@ -527,7 +527,7 @@ function contentLabels(b){const pages=[];let cur=[],y=0;const start=()=>{cur=[];
  return pages.map((p,i)=>[...hdr(0,`PALLET ${b.pallet}  -  BOX ${b.box}`),T(M,66,11,pages.length>1?`Contents, label ${i+1} of ${pages.length}`:'Contents'),...p,L(H-48,2),T(M,H-22,18,'TOTAL UNITS',{b:1}),T(W-M,H-20,26,''+u,{a:'r',b:1})])}
 function slipLabels(){const m=slipRows(),pages=[];let cur,y;const start=()=>{cur=[];y=84};start();const flush=()=>pages.push(cur);let gt=0;
  const need=h=>{if(y+h>H-44){flush();start()}};
- Object.entries(m).forEach(([pl,rs])=>{need(40);cur.push(R(M,y,W-2*M,20),T(M+6,y+14,12,'PALLET '+pl,{b:1,c:'w'}));y+=26;
+ Object.entries(m).forEach(([pl,rs])=>{need(40);cur.push(R(M,y,W-2*M,20,1),T(M+6,y+14,12,'PALLET '+pl,{b:1,c:'k'}));y+=26;
   rs.forEach(r=>{const d=wrap(r.desc,8,W-2*M-92,0,2),h=Math.max(22,12+d.length*9.5)+4;need(h);
    cur.push(T(M,y+11,11,r.box,{b:1}),T(M+52,y+11,11,r.item,{b:1}),T(W-M,y+11,12,''+r.qty,{a:'r',b:1}));d.forEach((t,i)=>cur.push(T(M+52,y+21+i*9.5,8,t)));cur.push({t:'l',y:y+h-2,w:.4});y+=h});
   const t=rs.reduce((a,r)=>a+r.qty,0);gt+=t;need(22);cur.push(T(M,y+14,12,`Pallet ${pl} total`,{b:1}),T(W-M,y+14,13,''+t,{a:'r',b:1}));y+=24});
@@ -535,9 +535,9 @@ function slipLabels(){const m=slipRows(),pages=[];let cur,y;const start=()=>{cur
  return pages.map((p,i)=>[...hdr(0,'PACKING SLIP'),T(M,66,10,'Packed quantity'),T(M,78,8,'BOX'),T(M+52,78,8,'ITEM / DESCRIPTION'),T(W-M,78,8,'QTY',{a:'r'}),...p,T(W/2,H-12,9,`Page ${i+1} of ${pages.length}`,{a:'c'})])}
 function sets(){const bx=boxes();return{box:bx.map(boxLabel),cont:bx.flatMap(contentLabels),slip:S.packs.length?slipLabels():[]}}
 // ---------- render labels: SVG preview + PDF ----------
-function svg(ops){const f=o=>o.c==='w'?'#fff':'#000';return `<svg viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial,sans-serif">`+ops.map(o=>o.t==='r'?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="#000"/>`:o.t==='l'?`<line x1="${M}" x2="${W-M}" y1="${o.y}" y2="${o.y}" stroke="#000" stroke-width="${o.w||1}"/>`:`<text x="${o.x}" y="${o.y}" font-size="${o.s}" font-weight="${o.b?700:400}" text-anchor="${{l:'start',c:'middle',r:'end'}[o.a]}" fill="${f(o)}">${esc(o.txt)}</text>`).join('')+'</svg>'}
+function svg(ops){const f=o=>o.c==='w'?'#fff':'#000';return `<svg viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial,sans-serif">`+ops.map(o=>o.t==='r'?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.hd?'#fff':'#000'}"${o.hd?' stroke="#000" stroke-width="1"':''}/>`:o.t==='l'?`<line x1="${M}" x2="${W-M}" y1="${o.y}" y2="${o.y}" stroke="#000" stroke-width="${o.w||1}"/>`:`<text x="${o.x}" y="${o.y}" font-size="${o.s}" font-weight="${o.b?700:400}" text-anchor="${{l:'start',c:'middle',r:'end'}[o.a]}" fill="${f(o)}">${esc(o.txt)}</text>`).join('')+'</svg>'}
 function pdf(pages){const d=new jsPDF({unit:'pt',format:[W,H]});pages.forEach((ops,i)=>{if(i)d.addPage([W,H]);
-  ops.forEach(o=>{if(o.t==='r'){d.setFillColor(0);d.rect(o.x,o.y,o.w,o.h,'F')}else if(o.t==='l'){d.setDrawColor(0);d.setLineWidth(o.w||1);d.line(M,o.y,W-M,o.y)}
+  ops.forEach(o=>{if(o.t==='r'){if(o.hd){d.setDrawColor(0);d.setLineWidth(1);d.rect(o.x,o.y,o.w,o.h,'S')}else{d.setFillColor(0);d.rect(o.x,o.y,o.w,o.h,'F')}}else if(o.t==='l'){d.setDrawColor(0);d.setLineWidth(o.w||1);d.line(M,o.y,W-M,o.y)}
    else{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s);d.setTextColor(o.c==='w'?255:0);d.text(o.txt,o.x,o.y,{align:{l:'left',c:'center',r:'right'}[o.a]})}})});return d.output('blob')}
 async function out(name,pages){if(!pages.length)return alert('Nothing to print yet.');const blob=pdf(pages),file=new File([blob],name,{type:'application/pdf'});
  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
@@ -553,3 +553,4 @@ $('#ord').value=S.order||'';$('#ord').oninput=()=>{S.order=$('#ord').value;save(
 $('#reset').onclick=()=>{if(confirm('Clear the pick list and all boxes?')){S={order:'',pick:[],packs:[]};last={pallet:1,box:1};$('#ord').value='';render()}};
 render();
 </script></body></html>
+
