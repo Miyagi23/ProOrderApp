@@ -527,12 +527,13 @@ function contentLabels(b){const pages=[];let cur=[],y=0;const start=()=>{cur=[];
  return pages.map((p,i)=>[...hdr(0,`PALLET ${b.pallet}  -  BOX ${b.box}`),T(M,66,11,pages.length>1?`Contents, label ${i+1} of ${pages.length}`:'Contents'),...p,L(H-48,2),T(M,H-22,18,'TOTAL UNITS',{b:1}),T(W-M,H-20,26,''+u,{a:'r',b:1})])}
 function slipLabels(){const m=slipRows(),pages=[];let cur,y;const start=()=>{cur=[];y=84};start();const flush=()=>pages.push(cur);let gt=0;
  const need=h=>{if(y+h>H-44){flush();start()}};
- Object.entries(m).forEach(([pl,rs])=>{need(40);cur.push(R(M,y,W-2*M,20,1),T(M+6,y+14,12,'PALLET '+pl,{b:1,c:'k'}));y+=26;
-  rs.forEach(r=>{const d=wrap(r.desc,8,W-2*M-92,0,2),h=Math.max(22,12+d.length*9.5)+4;need(h);
+ const head=(pl,more)=>{cur.push(R(M,y,W-2*M,20,1),T(M+6,y+14,12,'PALLET '+pl+(more?' (cont.)':''),{b:1,c:'k'}));y+=26;cur.push(T(M,y+7,8,'BOX'),T(M+52,y+7,8,'ITEM / DESCRIPTION'),T(W-M,y+7,8,'QTY',{a:'r'}));y+=12};
+ Object.entries(m).forEach(([pl,rs])=>{need(60);head(pl);
+  rs.forEach(r=>{const d=wrap(r.desc,8,W-2*M-92,0,2),h=Math.max(22,12+d.length*9.5)+4;if(y+h>H-44){flush();start();head(pl,true)}
    cur.push(T(M,y+11,11,r.box,{b:1}),T(M+52,y+11,11,r.item,{b:1}),T(W-M,y+11,12,''+r.qty,{a:'r',b:1}));d.forEach((t,i)=>cur.push(T(M+52,y+21+i*9.5,8,t)));cur.push({t:'l',y:y+h-2,w:.4});y+=h});
   const t=rs.reduce((a,r)=>a+r.qty,0);gt+=t;need(22);cur.push(T(M,y+14,12,`Pallet ${pl} total`,{b:1}),T(W-M,y+14,13,''+t,{a:'r',b:1}));y+=24});
  need(30);cur.push(L(y,2),T(M,y+22,15,'GRAND TOTAL',{b:1}),T(W-M,y+22,18,''+gt,{a:'r',b:1}));flush();
- return pages.map((p,i)=>[...hdr(0,'PACKING SLIP'),T(M,66,10,'Packed quantity'),T(M,78,8,'BOX'),T(M+52,78,8,'ITEM / DESCRIPTION'),T(W-M,78,8,'QTY',{a:'r'}),...p,T(W/2,H-12,9,`Page ${i+1} of ${pages.length}`,{a:'c'})])}
+ return pages.map((p,i)=>[...hdr(0,'PACKING SLIP'),T(M,66,10,'Packed quantity'),...p,T(W/2,H-12,9,`Page ${i+1} of ${pages.length}`,{a:'c'})])}
 function sets(){const bx=boxes();return{box:bx.map(boxLabel),cont:bx.flatMap(contentLabels),slip:S.packs.length?slipLabels():[]}}
 // ---------- render labels: SVG preview + PDF ----------
 function svg(ops){const f=o=>o.c==='w'?'#fff':'#000';return `<svg viewBox="0 0 ${W} ${H}" font-family="Helvetica,Arial,sans-serif">`+ops.map(o=>o.t==='r'?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.hd?'#fff':'#000'}"${o.hd?' stroke="#000" stroke-width="1"':''}/>`:o.t==='l'?`<line x1="${M}" x2="${W-M}" y1="${o.y}" y2="${o.y}" stroke="#000" stroke-width="${o.w||1}"/>`:`<text x="${o.x}" y="${o.y}" font-size="${o.s}" font-weight="${o.b?700:400}" text-anchor="${{l:'start',c:'middle',r:'end'}[o.a]}" fill="${f(o)}">${esc(o.txt)}</text>`).join('')+'</svg>'}
@@ -553,3 +554,4 @@ $('#ord').value=S.order||'';$('#ord').oninput=()=>{S.order=$('#ord').value;save(
 $('#reset').onclick=()=>{if(confirm('Clear the pick list and all boxes?')){S={order:'',pick:[],packs:[]};last={pallet:1,box:1};$('#ord').value='';render()}};
 render();
 </script></body></html>
+
