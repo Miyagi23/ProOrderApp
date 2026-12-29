@@ -493,7 +493,7 @@ function vBox(){const it=Object.values(items()),pr=problems();
  <label>Item<select id="bi">${it.map(x=>`<option value="${esc(x.item)}">${esc(x.item)} - ${esc(x.desc)} (left ${left(x.item)})</option>`).join('')}</select></label>
  <label>Quantity<input id="bq" type="number" min="1" style="width:100px"></label>
  <label>Quantity is<select id="bm"><option value="per">per box</option><option value="tot">total for the range</option></select></label>
- <button id="ba" class="p">Add</button></div><p class="mu">"Total for the range" splits evenly across the boxes (e.g. 144 over boxes 1-5 = 29,29,29,29,28), as on the original sheet.</p></div>
+ <button id="ba" class="p">Add</button></div><p class="mu">"Total for the range" splits evenly across the boxes</p></div>
  <div class="card scroll"><h2>Box contents</h2><table><tr><th>Pallet</th><th>Box</th><th>Item</th><th>Description</th><th class="n">Quantity</th><th></th></tr>
  ${S.packs.map((p,i)=>`<tr><td>${p.pallet}</td><td>${rng(p)}</td><td>${esc(p.item)}</td><td>${esc(desc(p.item))}</td><td class="n">${ptot(p)}${count(p)>1&&!p.total?` <span class="mu">(${p.qty}/box)</span>`:''}</td><td><button data-d="${i}">&times;</button></td></tr>`).join('')||'<tr><td colspan=6 class="mu">Nothing packed yet.</td></tr>'}</table></div>
  <div class="card"><h2>Left to pack</h2><table><tr><th>Item</th><th>Description</th><th class="n">Picked</th><th class="n">Packed</th><th class="n">Left</th></tr>
